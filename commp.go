@@ -389,10 +389,15 @@ func (cp *Calc) addLayer(myIdx uint) {
 func (cp *Calc) hashSlab254(h hash.Hash, layerIdx uint, collectSnapshot bool, slab []byte) {
 	stride := 1 << (5 + layerIdx)
 	for i := 0; len(slab) > i+stride; i += 2 * stride {
-		h.Reset()
-		h.Write(slab[i : i+32])
-		h.Write(slab[i+stride : 32+i+stride])
-		h.Sum(slab[i:i])[31] &= 0x3F // callers expect we will reuse-reduce-recycle
+		if hasSHANI {
+			sha254NodeSHANI((*[32]byte)(slab[i:]), (*[32]byte)(slab[i:]), (*[32]byte)(slab[i+stride:]))
+		} else {
+			h.Reset()
+			h.Write(slab[i : i+32])
+			h.Write(slab[i+stride : 32+i+stride])
+			h.Sum(slab[i:i])
+		}
+		slab[i+31] &= 0x3F // callers expect we will reuse-reduce-recycle
 
 		if collectSnapshot {
 			var node [32]byte
