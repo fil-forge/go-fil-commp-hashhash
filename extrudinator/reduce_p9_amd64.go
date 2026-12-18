@@ -45,10 +45,6 @@ func canReduceAVX512() bool {
 	return cpu.X86.HasAVX512 && cpu.X86.HasAVX512VL && cpu.X86.HasAVX512BW
 }
 
-func init() {
-	if canReduceAVX512() {
-		simdReduceFunc = func(buf []byte, byteLen, outPairCount int) {
-			pairwiseReduceBufferX16Soa(&buf[0], byteLen, outPairCount)
-		}
-	}
+func reduceX16(buf []byte, byteLen, outPairCount int) {
+	pairwiseReduceBufferX16Soa(&buf[0], byteLen, outPairCount)
 }
